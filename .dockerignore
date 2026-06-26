@@ -1,0 +1,13 @@
+# The build clones the app source itself, so the context only needs the
+# Dockerfile and entrypoint.sh. Exclude everything else.
+terraform/
+evidence/
+*.md
+.git
+.gitignore
+.github/
+docker-compose.yml
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+.env

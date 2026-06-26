@@ -1,0 +1,68 @@
+# =============================================================================
+# docker-compose.yml — MuchToDo backend + MongoDB
+# -----------------------------------------------------------------------------
+# - backend : built from the Dockerfile in this directory
+# - mongodb : single-node replica set (required for the app's transactions),
+#             self-initiating via its healthcheck, with a persistent volume
+#
+# Only JWT_SECRET_KEY is worth overriding for a real deployment. Set it via an
+# environment variable or a local `.env` file in this directory, e.g.:
+#     echo "JWT_SECRET_KEY=$(openssl rand -hex 32)" > .env
+# =============================================================================
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: much-to-do-backend:latest
+    container_name: much-to-do-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      # directConnection=true: connect straight to the single RS member by name
+      MONGO_URI: "mongodb://mongodb:27017/?directConnection=true"
+      DB_NAME: "much_todo_db"
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-dev-secret-change-me-with-a-long-random-value}"
+      JWT_EXPIRATION_HOURS: "72"
+      ENABLE_CACHE: "false"
+      LOG_LEVEL: "INFO"
+      LOG_FORMAT: "json"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - much-to-do
+
+  mongodb:
+    image: mongo:8.0
+    container_name: much-to-do-mongodb
+    restart: unless-stopped
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo_data:/data/db
+    # Healthcheck doubles as one-time replica-set initiation: the first run
+    # throws on rs.status() and initiates rs0; subsequent runs just report ok.
+    healthcheck:
+      test: >
+        mongosh --quiet --eval "
+          try { rs.status().ok }
+          catch (e) {
+            rs.initiate({_id:'rs0', members:[{_id:0, host:'mongodb:27017'}]}).ok
+          }
+        "
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - much-to-do
+
+volumes:
+  mongo_data:
+
+networks:
+  much-to-do:
+    driver: bridge

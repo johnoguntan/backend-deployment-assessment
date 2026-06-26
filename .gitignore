@@ -1,0 +1,32 @@
+# --- Terraform ---
+# Never commit real variable values (may contain your IP / key paths)
+terraform.tfvars
+*.auto.tfvars
+
+# Provider plugins and lock cache
+.terraform/
+.terraform.lock.hcl
+
+# Crash logs
+crash.log
+crash.*.log
+
+# NOTE: terraform.tfstate is intentionally NOT ignored — the assessment
+# requires it to be submitted. Confirm it contains no secrets before pushing.
+*.tfstate.backup
+
+# --- App / Docker ---
+# Local compose override holding JWT_SECRET_KEY
+.env
+
+# --- SSH keys (never commit) ---
+*.pem
+id_rsa
+id_ed25519
+*.key
+
+# --- OS / editor noise ---
+.DS_Store
+*.swp
+.idea/
+.vscode/
