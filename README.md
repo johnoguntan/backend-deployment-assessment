@@ -1,3 +1,20 @@
+> ##  Submission status (27 June 2026)
+>
+> All code is **complete and validated**, and the **Docker deployment is verified
+> running locally** — see `evidence/09-docker-build.png`, `10-compose-up-local.png`,
+> and `11-health-local.png` (multi-stage build, both containers healthy, and a
+> `200` from `/health` with `{"database":"ok"}`).
+>
+> The AWS-provisioned evidence (Terraform `init`/`plan`/`apply`, the console
+> screenshots #4–8, the bastion SSH #12, on-EC2 deploy #13, ALB response #14) and
+> the exported `terraform.tfstate` are **pending one external blocker**: my AWS
+> account is currently in identity verification with AWS Support. The Terraform
+> here is complete and ready to apply; the live infrastructure run will be captured
+> and committed to `evidence/` the moment the account is reinstated.
+>
+> This timeline has been communicated to the instructor (Mr. Innocent) in advance.
+
+
 # StartupTech — MuchToDo Backend Deployment
 
 Month 1 DevOps assessment: provision AWS infrastructure with Terraform and
